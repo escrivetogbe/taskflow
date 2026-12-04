@@ -26,6 +26,7 @@ class TaskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateStr = DateFormat('dd/MM/yyyy').format(task.dueDate);
     final isDone = task.status == TaskStatus.done;
+    final colors = Theme.of(context).colorScheme;
 
     return ListTile(
       onTap: onTap,
@@ -39,7 +40,7 @@ class TaskTile extends StatelessWidget {
       subtitle: Text(
         '${task.status.label} · échéance $dateStr',
         style: TextStyle(
-          color: task.isOverdue ? Colors.red : Colors.grey.shade700,
+          color: task.isOverdue ? colors.error : colors.outline,
         ),
       ),
       trailing: IconButton(
