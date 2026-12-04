@@ -22,6 +22,34 @@ class TaskListScreen extends StatelessWidget {
     }
   }
 
+  Widget _buildFilterChips(BuildContext context, TaskStatus? current) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: const Text('Toutes'),
+            selected: current == null,
+            onSelected: (_) => context.read<TaskProvider>().setFilter(null),
+          ),
+          const SizedBox(width: 8),
+          ...TaskStatus.values.map(
+            (status) => Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                label: Text(status.label),
+                selected: current == status,
+                onSelected: (_) =>
+                    context.read<TaskProvider>().setFilter(status),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
@@ -31,33 +59,40 @@ class TaskListScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('TaskFlow'),
       ),
-      body: tasks.isEmpty
-          ? const Center(child: Text('Aucune tâche pour le moment'))
-          : ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, i) {
-                final task = tasks[i];
-                return Dismissible(
-                  key: ValueKey(task.id),
-                  background: Container(
-                    color: Colors.red.shade400,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: const Icon(Icons.delete, color: Colors.white),
+      body: Column(
+        children: [
+          _buildFilterChips(context, provider.filter),
+          Expanded(
+            child: tasks.isEmpty
+                ? const Center(child: Text('Aucune tâche pour le moment'))
+                : ListView.builder(
+                    itemCount: tasks.length,
+                    itemBuilder: (context, i) {
+                      final task = tasks[i];
+                      return Dismissible(
+                        key: ValueKey(task.id),
+                        background: Container(
+                          color: Colors.red.shade400,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: const Icon(Icons.delete, color: Colors.white),
+                        ),
+                        onDismissed: (_) {
+                          context.read<TaskProvider>().remove(task.id);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Tâche supprimée')),
+                          );
+                        },
+                        child: TaskTile(
+                          task: task,
+                          onTap: () => _openForm(context, task: task),
+                        ),
+                      );
+                    },
                   ),
-                  onDismissed: (_) {
-                    context.read<TaskProvider>().remove(task.id);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Tâche supprimée')),
-                    );
-                  },
-                  child: TaskTile(
-                    task: task,
-                    onTap: () => _openForm(context, task: task),
-                  ),
-                );
-              },
-            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context),
         child: const Icon(Icons.add),
