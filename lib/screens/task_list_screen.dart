@@ -2,6 +2,7 @@
 import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
 import 'task_form_screen.dart';
 
@@ -61,6 +62,7 @@ class TaskListScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
+          const ProgressHeader(),
           _buildFilterChips(context, provider.filter),
           Expanded(
             child: tasks.isEmpty

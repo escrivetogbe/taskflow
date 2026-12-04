@@ -11,9 +11,9 @@
 | US1 | 2 | Must | Terminé |
 | US2 | 3 | Must | Terminé |
 | US3 | 2 | Must | Terminé |
-| US4 | 3 | Must | À faire |
-| US5 | 2 | Should | À faire |
-| US6 | 2 | Should | À faire |
+| US4 | 3 | Must | Terminé |
+| US5 | 2 | Should | Terminé |
+| US6 | 2 | Should | Terminé |
 | US7 | 3 | Must | À faire |
 | US8 | 2 | Should | À faire |
 | US10 | 5 | Must | À faire |
@@ -25,12 +25,12 @@
 | US9 | 2 | Could (Bonus) | À faire |
 
 ## Kanban
-- À faire : US4, US5, US6, US7, US8, US10, US11, US12, US13, US14, US15, US9
+- À faire : US7, US8, US10, US11, US12, US13, US14, US15, US9
 - En cours :
-- Terminé : US1, US2, US3
+- Terminé : US1, US2, US3, US4, US5, US6
 
 ## Points terminés par sprint
-Sprint 1 : 2 / Sprint 2 : 5 / Sprint 3 : ? / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
+Sprint 1 : 2 / Sprint 2 : 5 / Sprint 3 : 7 / Sprint 4 : ? / Sprint 5 : ? / Sprint 6 : ?
 
 ## Vélocité
 - Vélocité moyenne des sprints 1 à 4 : ? points / sprint
