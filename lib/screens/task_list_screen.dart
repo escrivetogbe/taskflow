@@ -1,25 +1,21 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../app_routes.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
-import 'task_form_screen.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  Future<void> _openForm(BuildContext context, {Task? task}) async {
-    final result = await Navigator.push<Task>(
+  Future<void> _openCreateForm(BuildContext context) async {
+    final created = await Navigator.pushNamed<Task>(
       context,
-      MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
+      AppRoutes.form,
     );
-    if (result == null || !context.mounted) return;
-    final provider = context.read<TaskProvider>();
-    if (task != null) {
-      provider.update(result);
-    } else {
-      provider.add(result);
+    if (created != null && context.mounted) {
+      await context.read<TaskProvider>().add(created);
     }
   }
 
@@ -66,39 +62,46 @@ class TaskListScreen extends StatelessWidget {
               children: [
                 const ProgressHeader(),
                 _buildFilterChips(context, provider.filter),
-          Expanded(
-            child: tasks.isEmpty
-                ? const Center(child: Text('Aucune tâche pour le moment'))
-                : ListView.builder(
-                    itemCount: tasks.length,
-                    itemBuilder: (context, i) {
-                      final task = tasks[i];
-                      return Dismissible(
-                        key: ValueKey(task.id),
-                        background: Container(
-                          color: Colors.red.shade400,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
+                Expanded(
+                  child: tasks.isEmpty
+                      ? const Center(child: Text('Aucune tâche pour le moment'))
+                      : ListView.builder(
+                          itemCount: tasks.length,
+                          itemBuilder: (context, i) {
+                            final task = tasks[i];
+                            return Dismissible(
+                              key: ValueKey(task.id),
+                              background: Container(
+                                color: Colors.red.shade400,
+                                alignment: Alignment.centerRight,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 20),
+                                child: const Icon(Icons.delete,
+                                    color: Colors.white),
+                              ),
+                              onDismissed: (_) {
+                                context.read<TaskProvider>().remove(task.id);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Tâche supprimée')),
+                                );
+                              },
+                              child: TaskTile(
+                                task: task,
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.detail,
+                                  arguments: task.id,
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                        onDismissed: (_) {
-                          context.read<TaskProvider>().remove(task.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Tâche supprimée')),
-                          );
-                        },
-                        child: TaskTile(
-                          task: task,
-                          onTap: () => _openForm(context, task: task),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
+                ),
+              ],
+            ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context),
+        onPressed: () => _openCreateForm(context),
         child: const Icon(Icons.add),
       ),
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'app_routes.dart';
 import 'providers/task_provider.dart';
-import 'screens/task_list_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +25,7 @@ class TaskFlowApp extends StatelessWidget {
         colorSchemeSeed: Colors.indigo,
         useMaterial3: true,
       ),
-      home: const TaskListScreen(),
+      onGenerateRoute: AppRoutes.onGenerateRoute,
     );
   }
 }

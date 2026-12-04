@@ -20,6 +20,13 @@ class TaskProvider extends ChangeNotifier {
     return _tasks.where((t) => t.status == _filter).toList();
   }
 
+  Task? findById(String id) {
+    for (final t in _tasks) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
   int get doneCount => _tasks.where((t) => t.status == TaskStatus.done).length;
 
   double get progress => _tasks.isEmpty ? 0.0 : doneCount / _tasks.length;

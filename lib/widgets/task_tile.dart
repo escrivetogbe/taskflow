@@ -3,23 +3,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import 'priority_dot.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
   final VoidCallback? onTap;
 
   const TaskTile({super.key, required this.task, this.onTap});
-
-  Color _priorityColor(Priority priority) {
-    switch (priority) {
-      case Priority.low:
-        return Colors.green;
-      case Priority.medium:
-        return Colors.orange;
-      case Priority.high:
-        return Colors.red;
-    }
-  }
 
   IconData _statusIcon(TaskStatus status) {
     switch (status) {
@@ -39,10 +29,7 @@ class TaskTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: CircleAvatar(
-        radius: 8,
-        backgroundColor: _priorityColor(task.priority),
-      ),
+      leading: PriorityDot(task: task, radius: 8),
       title: Text(
         task.title,
         style: TextStyle(
