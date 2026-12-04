@@ -60,10 +60,12 @@ class TaskListScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('TaskFlow'),
       ),
-      body: Column(
-        children: [
-          const ProgressHeader(),
-          _buildFilterChips(context, provider.filter),
+      body: provider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                const ProgressHeader(),
+                _buildFilterChips(context, provider.filter),
           Expanded(
             child: tasks.isEmpty
                 ? const Center(child: Text('Aucune tâche pour le moment'))

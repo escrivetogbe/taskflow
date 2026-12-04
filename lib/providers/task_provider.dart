@@ -1,40 +1,20 @@
 ﻿import 'package:flutter/foundation.dart';
 import '../models/task.dart';
+import '../services/storage_service.dart';
 
 class TaskProvider extends ChangeNotifier {
-  final List<Task> _tasks = [
-    Task(
-      id: '1',
-      title: 'Maquetter les écrans',
-      description: 'Préparer la structure des vues principales.',
-      priority: Priority.high,
-      status: TaskStatus.inProgress,
-      dueDate: DateTime(2026, 11, 20),
-    ),
-    Task(
-      id: '2',
-      title: 'Configurer le dépôt Git',
-      description: 'Initialiser la branche main et PROJET.md.',
-      priority: Priority.low,
-      status: TaskStatus.done,
-      dueDate: DateTime(2026, 12, 1),
-    ),
-    Task(
-      id: '3',
-      title: 'Rédiger le rapport technique',
-      description: 'Documenter chaque sprint avec captures.',
-      priority: Priority.medium,
-      status: TaskStatus.todo,
-      dueDate: DateTime(2026, 12, 20),
-    ),
-  ];
+  final StorageService _storage;
+  final List<Task> _tasks = [];
+  TaskStatus? _filter;
+  bool _isLoading = false;
 
-  TaskStatus? _filter; // null = toutes les tâches
+  TaskProvider({StorageService? storage})
+      : _storage = storage ?? StorageService();
 
+  bool get isLoading => _isLoading;
   TaskStatus? get filter => _filter;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
-  /// Tâches affichées : toutes, ou seulement celles du statut choisi.
   List<Task> get tasks {
     if (_filter == null) return List.unmodifiable(_tasks);
     return _tasks.where((t) => t.status == _filter).toList();
@@ -44,26 +24,40 @@ class TaskProvider extends ChangeNotifier {
 
   double get progress => _tasks.isEmpty ? 0.0 : doneCount / _tasks.length;
 
-  void add(Task task) {
-    _tasks.add(task);
+  Future<void> init() async {
+    _isLoading = true;
+    notifyListeners();
+    final loaded = await _storage.load();
+    _tasks
+      ..clear()
+      ..addAll(loaded);
+    _isLoading = false;
     notifyListeners();
   }
 
-  void update(Task task) {
+  Future<void> add(Task task) async {
+    _tasks.add(task);
+    notifyListeners();
+    await _storage.save(_tasks);
+  }
+
+  Future<void> update(Task task) async {
     final index = _tasks.indexWhere((t) => t.id == task.id);
     if (index != -1) {
       _tasks[index] = task;
       notifyListeners();
+      await _storage.save(_tasks);
     }
   }
 
-  void remove(String id) {
+  Future<void> remove(String id) async {
     _tasks.removeWhere((t) => t.id == id);
     notifyListeners();
+    await _storage.save(_tasks);
   }
 
-  void changeStatus(Task task) {
-    update(task.copyWith(status: task.status.next));
+  Future<void> changeStatus(Task task) async {
+    await update(task.copyWith(status: task.status.next));
   }
 
   void setFilter(TaskStatus? status) {
