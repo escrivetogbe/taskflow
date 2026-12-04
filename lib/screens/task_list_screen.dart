@@ -48,6 +48,44 @@ class TaskListScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildItem(BuildContext context, Task task, {bool asCard = false}) {
+    final tile = TaskTile(
+      task: task,
+      onTap: () => Navigator.pushNamed(
+        context,
+        AppRoutes.detail,
+        arguments: task.id,
+      ),
+    );
+
+    final child = asCard
+        ? Card(
+            margin: EdgeInsets.zero,
+            child: Center(child: tile),
+          )
+        : tile;
+
+    return Dismissible(
+      key: ValueKey(task.id),
+      background: Container(
+        decoration: BoxDecoration(
+          color: Colors.red.shade400,
+          borderRadius: asCard ? BorderRadius.circular(12) : null,
+        ),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      onDismissed: (_) {
+        context.read<TaskProvider>().remove(task.id);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tâche supprimée')),
+        );
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
@@ -77,34 +115,29 @@ class TaskListScreen extends StatelessWidget {
                 Expanded(
                   child: tasks.isEmpty
                       ? Center(child: Text(emptyMessage))
-                      : ListView.builder(
-                          itemCount: tasks.length,
-                          itemBuilder: (context, i) {
-                            final task = tasks[i];
-                            return Dismissible(
-                              key: ValueKey(task.id),
-                              background: Container(
-                                color: Colors.red.shade400,
-                                alignment: Alignment.centerRight,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 20),
-                                child: const Icon(Icons.delete,
-                                    color: Colors.white),
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            if (constraints.maxWidth < 600) {
+                              return ListView.builder(
+                                itemCount: tasks.length,
+                                itemBuilder: (context, i) =>
+                                    _buildItem(context, tasks[i]),
+                              );
+                            }
+                            return GridView.builder(
+                              padding: const EdgeInsets.all(12),
+                              gridDelegate:
+                                  const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 360,
+                                mainAxisExtent: 80,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
                               ),
-                              onDismissed: (_) {
-                                context.read<TaskProvider>().remove(task.id);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text('Tâche supprimée')),
-                                );
-                              },
-                              child: TaskTile(
-                                task: task,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.detail,
-                                  arguments: task.id,
-                                ),
+                              itemCount: tasks.length,
+                              itemBuilder: (context, i) => _buildItem(
+                                context,
+                                tasks[i],
+                                asCard: true,
                               ),
                             );
                           },
