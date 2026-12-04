@@ -1,49 +1,51 @@
 ﻿import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_tile.dart';
+import 'task_form_screen.dart';
 
 class TaskListScreen extends StatefulWidget {
-  final List<Task>? initialTasks;
-
-  const TaskListScreen({super.key, this.initialTasks});
+  const TaskListScreen({super.key});
 
   @override
   State<TaskListScreen> createState() => _TaskListScreenState();
 }
 
 class _TaskListScreenState extends State<TaskListScreen> {
-  late final List<Task> _tasks;
+  final List<Task> _tasks = [
+    Task(
+      id: '1',
+      title: 'Maquetter les écrans',
+      description: 'Préparer la structure des vues principales.',
+      priority: Priority.high,
+      status: TaskStatus.inProgress,
+      dueDate: DateTime(2026, 11, 20),
+    ),
+    Task(
+      id: '2',
+      title: 'Configurer le dépôt Git',
+      description: 'Initialiser la branche main et PROJET.md.',
+      priority: Priority.low,
+      status: TaskStatus.done,
+      dueDate: DateTime(2026, 12, 1),
+    ),
+    Task(
+      id: '3',
+      title: 'Rédiger le rapport technique',
+      description: 'Documenter chaque sprint avec captures.',
+      priority: Priority.medium,
+      status: TaskStatus.todo,
+      dueDate: DateTime(2026, 12, 20),
+    ),
+  ];
 
-  @override
-  void initState() {
-    super.initState();
-    _tasks = widget.initialTasks ??
-        [
-          Task(
-            id: '1',
-            title: 'Maquetter les écrans',
-            description: 'Préparer la structure des vues principales.',
-            priority: Priority.high,
-            status: TaskStatus.inProgress,
-            dueDate: DateTime(2026, 11, 20),
-          ),
-          Task(
-            id: '2',
-            title: 'Configurer le dépôt Git',
-            description: 'Initialiser la branche main et PROJET.md.',
-            priority: Priority.low,
-            status: TaskStatus.done,
-            dueDate: DateTime(2026, 12, 1),
-          ),
-          Task(
-            id: '3',
-            title: 'Rédiger le rapport technique',
-            description: 'Documenter chaque sprint avec captures.',
-            priority: Priority.medium,
-            status: TaskStatus.todo,
-            dueDate: DateTime(2026, 12, 20),
-          ),
-        ];
+  Future<void> _openCreateForm() async {
+    final created = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(builder: (_) => const TaskFormScreen()),
+    );
+    if (created != null) {
+      setState(() => _tasks.add(created));
+    }
   }
 
   @override
@@ -58,6 +60,10 @@ class _TaskListScreenState extends State<TaskListScreen> {
               itemCount: _tasks.length,
               itemBuilder: (context, i) => TaskTile(task: _tasks[i]),
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openCreateForm,
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
