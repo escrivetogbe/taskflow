@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../models/task.dart';
+import '../providers/task_provider.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
@@ -16,6 +18,17 @@ class TaskTile extends StatelessWidget {
         return Colors.orange;
       case Priority.high:
         return Colors.red;
+    }
+  }
+
+  IconData _statusIcon(TaskStatus status) {
+    switch (status) {
+      case TaskStatus.todo:
+        return Icons.radio_button_unchecked;
+      case TaskStatus.inProgress:
+        return Icons.timelapse;
+      case TaskStatus.done:
+        return Icons.check_circle;
     }
   }
 
@@ -37,10 +50,18 @@ class TaskTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        'Échéance : $dateStr',
+        '${task.status.label} · échéance $dateStr',
         style: TextStyle(
           color: task.isOverdue ? Colors.red : Colors.grey.shade700,
         ),
+      ),
+      trailing: IconButton(
+        tooltip: 'Changer le statut',
+        icon: Icon(
+          _statusIcon(task.status),
+          color: isDone ? Colors.green : null,
+        ),
+        onPressed: () => context.read<TaskProvider>().changeStatus(task),
       ),
     );
   }
