@@ -4,8 +4,9 @@ import '../models/task.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
+  final VoidCallback? onTap;
 
-  const TaskTile({super.key, required this.task});
+  const TaskTile({super.key, required this.task, this.onTap});
 
   Color _priorityColor(Priority priority) {
     switch (priority) {
@@ -24,6 +25,7 @@ class TaskTile extends StatelessWidget {
     final isDone = task.status == TaskStatus.done;
 
     return ListTile(
+      onTap: onTap,
       leading: CircleAvatar(
         radius: 8,
         backgroundColor: _priorityColor(task.priority),

@@ -38,14 +38,19 @@ class _TaskListScreenState extends State<TaskListScreen> {
     ),
   ];
 
-  Future<void> _openCreateForm() async {
-    final created = await Navigator.push<Task>(
+  Future<void> _openForm({Task? task, int? index}) async {
+    final result = await Navigator.push<Task>(
       context,
-      MaterialPageRoute(builder: (_) => const TaskFormScreen()),
+      MaterialPageRoute(builder: (_) => TaskFormScreen(task: task)),
     );
-    if (created != null) {
-      setState(() => _tasks.add(created));
-    }
+    if (result == null) return;
+    setState(() {
+      if (index != null) {
+        _tasks[index] = result;
+      } else {
+        _tasks.add(result);
+      }
+    });
   }
 
   @override
@@ -58,10 +63,31 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ? const Center(child: Text('Aucune tâche pour le moment'))
           : ListView.builder(
               itemCount: _tasks.length,
-              itemBuilder: (context, i) => TaskTile(task: _tasks[i]),
+              itemBuilder: (context, i) {
+                final task = _tasks[i];
+                return Dismissible(
+                  key: ValueKey(task.id),
+                  background: Container(
+                    color: Colors.red.shade400,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (_) {
+                    setState(() => _tasks.removeAt(i));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Tâche supprimée')),
+                    );
+                  },
+                  child: TaskTile(
+                    task: task,
+                    onTap: () => _openForm(task: task, index: i),
+                  ),
+                );
+              },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openCreateForm,
+        onPressed: () => _openForm(),
         child: const Icon(Icons.add),
       ),
     );
