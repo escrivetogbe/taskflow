@@ -4,6 +4,7 @@ import '../app_routes.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/progress_header.dart';
+import '../widgets/task_search_bar.dart';
 import '../widgets/task_tile.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -51,6 +52,9 @@ class TaskListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<TaskProvider>();
     final tasks = provider.tasks;
+    final emptyMessage = provider.query.isNotEmpty
+        ? 'Aucune tâche ne correspond à votre recherche'
+        : 'Aucune tâche pour le moment';
 
     return Scaffold(
       appBar: AppBar(
@@ -68,10 +72,11 @@ class TaskListScreen extends StatelessWidget {
           : Column(
               children: [
                 const ProgressHeader(),
+                const TaskSearchBar(),
                 _buildFilterChips(context, provider.filter),
                 Expanded(
                   child: tasks.isEmpty
-                      ? const Center(child: Text('Aucune tâche pour le moment'))
+                      ? Center(child: Text(emptyMessage))
                       : ListView.builder(
                           itemCount: tasks.length,
                           itemBuilder: (context, i) {

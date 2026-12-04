@@ -6,6 +6,7 @@ class TaskProvider extends ChangeNotifier {
   final StorageService _storage;
   final List<Task> _tasks = [];
   TaskStatus? _filter;
+  String _query = '';
   bool _isLoading = false;
 
   TaskProvider({StorageService? storage})
@@ -13,12 +14,18 @@ class TaskProvider extends ChangeNotifier {
 
   bool get isLoading => _isLoading;
   TaskStatus? get filter => _filter;
+  String get query => _query;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
-  List<Task> get tasks {
-    if (_filter == null) return List.unmodifiable(_tasks);
-    return _tasks.where((t) => t.status == _filter).toList();
+  bool _matches(Task t) {
+    final okStatus = _filter == null || t.status == _filter;
+    final okQuery = _query.isEmpty ||
+        t.title.toLowerCase().contains(_query) ||
+        t.description.toLowerCase().contains(_query);
+    return okStatus && okQuery;
   }
+
+  List<Task> get tasks => _tasks.where(_matches).toList();
 
   Task? findById(String id) {
     for (final t in _tasks) {
@@ -69,6 +76,11 @@ class TaskProvider extends ChangeNotifier {
 
   void setFilter(TaskStatus? status) {
     _filter = status;
+    notifyListeners();
+  }
+
+  void setQuery(String value) {
+    _query = value.trim().toLowerCase();
     notifyListeners();
   }
 }
